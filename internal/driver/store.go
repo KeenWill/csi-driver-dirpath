@@ -48,17 +48,17 @@ func (s *volumeStore) create(v volumeMetadata) error {
 		return fmt.Errorf("create metadata file: %w", err)
 	}
 	temporaryName := temporary.Name()
-	defer os.Remove(temporaryName)
+	defer func() { _ = os.Remove(temporaryName) }()
 	if err := temporary.Chmod(0o600); err != nil {
-		temporary.Close()
+		_ = temporary.Close()
 		return fmt.Errorf("set metadata permissions: %w", err)
 	}
 	if err := json.NewEncoder(temporary).Encode(v); err != nil {
-		temporary.Close()
+		_ = temporary.Close()
 		return fmt.Errorf("encode metadata: %w", err)
 	}
 	if err := temporary.Sync(); err != nil {
-		temporary.Close()
+		_ = temporary.Close()
 		return fmt.Errorf("sync metadata: %w", err)
 	}
 	if err := temporary.Close(); err != nil {
@@ -78,7 +78,7 @@ func (s *volumeStore) load(id VolumeID) (volumeMetadata, error) {
 	if err != nil {
 		return volumeMetadata{}, err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	var v volumeMetadata
 	if err := json.NewDecoder(file).Decode(&v); err != nil {
 		return volumeMetadata{}, fmt.Errorf("decode metadata: %w", err)
@@ -185,7 +185,7 @@ func syncDirectory(path string) error {
 	if err != nil {
 		return err
 	}
-	defer directory.Close()
+	defer func() { _ = directory.Close() }()
 	return directory.Sync()
 }
 

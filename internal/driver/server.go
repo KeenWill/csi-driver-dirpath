@@ -32,7 +32,7 @@ func (d *Driver) Run() error {
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", d.config.Endpoint, err)
 	}
-	defer listener.Close()
+	defer func() { _ = listener.Close() }()
 
 	if d.config.OrphanReclaim {
 		if d.pvs == nil {
