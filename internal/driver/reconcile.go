@@ -30,7 +30,7 @@ const serviceAccountPath = "/var/run/secrets/kubernetes.io/serviceaccount"
 func inClusterPVLister(nodeID NodeID) (pvLister, error) {
 	host, port := os.Getenv("KUBERNETES_SERVICE_HOST"), os.Getenv("KUBERNETES_SERVICE_PORT")
 	if host == "" || port == "" {
-		return nil, fmt.Errorf("Kubernetes service environment is not present")
+		return nil, fmt.Errorf("kubernetes service environment is not present")
 	}
 	tokenPath := filepath.Join(serviceAccountPath, "token")
 	if _, err := os.Stat(tokenPath); err != nil {
@@ -69,7 +69,7 @@ func (l *apiPVLister) List(ctx context.Context) (map[VolumeID]struct{}, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	if response.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("list PVs: Kubernetes API returned %s", response.Status)
 	}
